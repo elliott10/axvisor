@@ -401,7 +401,7 @@
 		pinctrl-0 = <0x10e 0x10f 0x110 0x111 0x112>;
 		clock-names = "stmmaceth\0clk_mac_ref\0pclk_mac\0aclk_mac\0ptp_ref";
 		snps,mtl-tx-config = <0x10c>;
-		local-mac-address = [a6 50 47 45 20 ee];
+		local-mac-address = [a6 50 47 45 10 ee];
 		interrupt-names = "macirq\0eth_wake_irq";
 		interrupts = <0x00 0xea 0x04 0x00 0xe9 0x04>;
 		clocks = <0x144 0x145 0x168 0x16d 0x143>;

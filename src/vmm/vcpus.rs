@@ -299,9 +299,11 @@ fn vcpu_run() {
     let vcpu_id = vcpu.id();
 
     // boot delay
-    let boot_delay_sec = (vm_id - 1) * 5;
-    info!("VM[{}] boot delay: {}s", vm_id, boot_delay_sec);
-    busy_wait(Duration::from_secs(boot_delay_sec as _));
+    let boot_delay_sec = (vm_id - 1) * 10;
+    if vcpu_id == 0 {
+        info!("VM[{}] boot delay: {}s", vm_id, boot_delay_sec);
+        busy_wait(Duration::from_secs(boot_delay_sec as _));
+    }
 
     info!("VM[{}] VCpu[{}] waiting for running", vm.id(), vcpu.id());
     wait_for(vm_id, || vm.running());
@@ -390,9 +392,17 @@ fn vcpu_run() {
                     warn!("VM[{}] run VCpu[{}] SystemDown", vm_id, vcpu_id);
                     vm.shutdown().expect("VM shutdown failed");
                 }
-                AxVCpuExitReason::SendIPI { target_cpu, target_cpu_aux, send_to_all, send_to_self, vector } => {
+                AxVCpuExitReason::SendIPI {
+                    target_cpu,
+                    target_cpu_aux,
+                    send_to_all,
+                    send_to_self,
+                    vector,
+                } => {
                     if send_to_all || send_to_self {
-                        unimplemented!("SendIPI with send_to_all or send_to_self is not implemented yet");
+                        unimplemented!(
+                            "SendIPI with send_to_all or send_to_self is not implemented yet"
+                        );
                     }
 
                     #[cfg(target_arch = "aarch64")]
@@ -402,13 +412,12 @@ fn vcpu_run() {
                         let aff1 = (target_cpu >> 8) & 0xff;
                         let irm = (send_to_all as u64);
 
-                        let icc_sgi1r_value =
-                            (vector as u64) << 24 |
-                            aff3 << 48 |
-                            aff2 << 32 |
-                            aff1 << 16 |
-                            irm << 40 |
-                            target_cpu_aux;
+                        let icc_sgi1r_value = (vector as u64) << 24
+                            | aff3 << 48
+                            | aff2 << 32
+                            | aff1 << 16
+                            | irm << 40
+                            | target_cpu_aux;
 
                         trace!(
                             "VM[{}] run VCpu[{}] SendIPI, target_cpu={:#x}, target_cpu_aux={:#x}, vector={}, icc_sgi1r_value={:#x}",

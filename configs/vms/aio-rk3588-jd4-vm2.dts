@@ -10,8 +10,9 @@
 
 	chosen {
 		linux,initrd-start = <0x01 0x0a200000>;
-		linux,initrd-end = <0x01 0xaac8000>;
-		bootargs = "rw earlycon=uart8250,mmio32,0xfeb50000 console=ttyFIQ0 irqchip.gicv3_pseudo_nmi=0 root=/dev/sda1";
+		linux,initrd-end = <0x01 0xb200000>;
+		//bootargs = "rw earlycon=uart8250,mmio32,0xfeb50000 console=ttyFIQ0 irqchip.gicv3_pseudo_nmi=0 root=/dev/sda2";
+		bootargs = "rw earlycon=uart8250,mmio32,0xfeb50000 console=ttyFIQ0 irqchip.gicv3_pseudo_nmi=0";
 		phandle = <0x48d>;
 	};
 

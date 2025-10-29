@@ -5,9 +5,10 @@ OUT_IMG := $(OUT_DIR)/$(APP_NAME)_$(PLAT_NAME).img
 
 .PHONY: build_image
 
-TFTP_SERVER ?= 192.168.50.180
-TFTP_CLIENT ?= 192.168.50.100
-TARGET_IMG := axvisor-board1
+TFTP_SERVER ?= 192.168.10.50
+TFTP_CLIENT ?= 192.168.10.104
+SCP_DST ?= rk3588-b2n0
+TARGET_IMG ?= axvisor-alpine
 
 build_image: build
 ifeq ($(wildcard $(RK3588_MKIMAGE)),)
@@ -21,11 +22,13 @@ endif
 
 define upload_image
 	@echo "Uploading image to RK3588..."
-	cp $(OUT_IMG) /srv/tftp/${USER}/$(TARGET_IMG)
+	cp $(OUT_IMG) /srv/tftp/
+	scp $(OUT_IMG) $(SCP_DST):/boot/$(TARGET_IMG)
+	# 	cp $(OUT_IMG) /srv/tftp/${USER}/$(TARGET_IMG)
 	@echo "Image uploaded to /srv/tftp/${USER}/$(TARGET_IMG)"
 	@echo "You can now boot the image using the RK3588 board."
-	@echo "Coping this command to uboot console:"
-	@echo ""
-	@echo 'setenv serverip $(TFTP_SERVER);setenv ipaddr $(TFTP_CLIENT);tftp 0x00480000 $(TFTP_SERVER):${USER}/$(TARGET_IMG);tftp 0x10000000 $(TFTP_SERVER):${USER}/rk3588_dtb.bin;bootm 0x00480000 - 0x10000000;'
+	# 	@echo "Coping this command to uboot console:"
+	# 	@echo ""
+	# 	@echo 'setenv serverip $(TFTP_SERVER);setenv ipaddr $(TFTP_CLIENT);tftp 0x00480000 $(TFTP_SERVER):${USER}/$(TARGET_IMG);ext4load mmc 0:3 0x10000000 rk-kernel.dtb;bootm 0x00480000 - 0x10000000;'
 	@echo ""
 endef

@@ -3920,7 +3920,7 @@
 		pinctrl-0 = <0x10e 0x10f 0x110 0x111 0x112>;
 		clock-names = "stmmaceth\0clk_mac_ref\0pclk_mac\0aclk_mac\0ptp_ref";
 		snps,mtl-tx-config = <0x10c>;
-		local-mac-address = [fa d0 2b 6e a9 87];
+		local-mac-address = [a6 50 47 45 20 ee];
 		resets = <0x02 0x20b>;
 		interrupts = <0x00 0xea 0x04 0x00 0xe9 0x04>;
 		clocks = <0x02 0x144 0x02 0x145 0x02 0x168 0x02 0x16d 0x02 0x143>;
@@ -9527,7 +9527,7 @@
 
 	chosen {
 		linux,initrd-end = <0x00 0xaac8000>;
-		bootargs = "storagemedia=emmc androidboot.storagemedia=emmc androidboot.mode=normal  storagenode=/mmc@fe2e0000 androidboot.verifiedbootstate=orange ro rootwait earlycon=uart8250,mmio32,0xfeb50000 console=ttyFIQ0 irqchip.gicv3_pseudo_nmi=0 root=PARTLABEL=rootfs rootfstype=ext4 overlayroot=device:dev=PARTLABEL=userdata,fstype=ext4,mkfs=1 coherent_pool=1m systemd.gpt_auto=0 cgroup_enable=memory swapaccount=1 net.ifnames=0 rcupdate.rcu_expedited=0 comm-05/28/2025 androidboot.fwver=ddr-v1.15-d5483af87d,spl-v1.13,bl31-v1.44,bl32-v1.15,uboot--boot";
+		bootargs = "storagemedia=emmc androidboot.storagemedia=emmc androidboot.mode=normal  storagenode=/mmc@fe2e0000 androidboot.verifiedbootstate=orange rw rootwait earlycon=uart8250,mmio32,0xfeb50000 console=ttyFIQ0 irqchip.gicv3_pseudo_nmi=0 root=PARTLABEL=alpine rootfstype=ext4 coherent_pool=1m systemd.gpt_auto=0 cgroup_enable=memory swapaccount=1 net.ifnames=0 rcupdate.rcu_expedited=0 comm-05/28/2025 androidboot.fwver=ddr-v1.15-d5483af87d,spl-v1.13,bl31-v1.44,bl32-v1.15,uboot--boot";
 		linux,initrd-start = <0x00 0xa200000>;
 		phandle = <0x48d>;
 	};
@@ -10043,7 +10043,7 @@
 		pinctrl-0 = <0x1c1 0x1c2 0x1c3 0x1c4 0x1c5>;
 		clock-names = "stmmaceth\0clk_mac_ref\0pclk_mac\0aclk_mac\0ptp_ref";
 		snps,mtl-tx-config = <0x1c0>;
-		local-mac-address = [fe d0 2b 6e a9 87];
+		local-mac-address = [a6 50 47 45 20 4f];
 		resets = <0x02 0x20a>;
 		interrupts = <0x00 0xe3 0x04 0x00 0xe2 0x04>;
 		clocks = <0x02 0x144 0x02 0x145 0x02 0x167 0x02 0x16c 0x02 0x142>;

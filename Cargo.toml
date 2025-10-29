@@ -66,27 +66,48 @@ prettyplease = "0.2"
 quote = "1.0"
 syn = "2.0"
 
-
+####
+# 0b460ba8@arceos/rk3588_jd4
 [patch."https://github.com/arceos-hypervisor/arceos.git".axstd]
 path = "crates/arceos/ulib/axstd"
 [patch."https://github.com/arceos-hypervisor/arceos.git".axhal]
 path = "crates/arceos/modules/axhal"
+
+# 4d655c3e@axvm/rk3588_jd4_1vm
 [patch."https://github.com/arceos-hypervisor/axvm.git".axvm]
 path = "crates/axvm"
+
+# 17cccf90@axvcpu/inject_interrupt_vgicv3_ivc
 [patch."https://github.com/arceos-hypervisor/axvcpu.git".axvcpu]
 path = "crates/axvcpu"
+
+# 9d46f697@axaddrspace/rk3588_jd4
 [patch."https://github.com/arceos-hypervisor/axaddrspace.git".axaddrspace]
 path = "crates/axaddrspace"
+
+# 08f1455a@arm_vcpu/rk3588_jd4_vgicv3_ivc
 [patch."https://github.com/arceos-hypervisor/arm_vcpu.git".arm_vcpu]
 path = "crates/arm_vcpu"
+
+# a568439b@axdevice/inject_interrupt
 [patch."https://github.com/arceos-hypervisor/axdevice.git".axdevice]
 path = "crates/axdevice"
-[patch."https://github.com/arceos-hypervisor/arm_vgic.git".arm_vgic]
-path = "crates/arm_vgic"
+
+# 183ad736@axdevice_crates/inject_interrupt
 [patch."https://github.com/arceos-hypervisor/axdevice_crates.git".axdevice_base]
 path = "crates/axdevice_crates/axdevice_base"
+
+#OR: axdevice@a568439b, axdevice_crates@9e42a6c1, axvmconfig@19e73fc7
+
+# 6aeef07a@arm_vgic/rk3588_jd4_1vm
+[patch."https://github.com/arceos-hypervisor/arm_vgic.git".arm_vgic]
+path = "crates/arm_vgic"
+
+# 6aeef07a@arm_vgic/rk3588_jd4_1vm
 [patch."https://github.com/arceos-hypervisor/arm_gicv2.git".arm_gicv2]
 path = "crates/arm_gicv2"
+
 [patch.crates-io]
+# 85fb75ef@page_table_multiarch/rk3588_jd4
 page_table_multiarch = { path = "crates/page_table_multiarch/page_table_multiarch" }
 page_table_entry = { path = "crates/page_table_multiarch/page_table_entry" }

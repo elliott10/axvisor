@@ -87,6 +87,8 @@ cd crates/arceos && git checkout rk3588_jd4
 ```bash
 make ARCH=aarch64 PLATFORM=configs/platforms/aarch64-rk3588j-hv.toml SMP=4 defconfig
 make ARCH=aarch64 PLATFORM=configs/platforms/aarch64-rk3588j-hv.toml SMP=4 VM_CONFIGS=configs/vms/linux-rk3588-aarch64-smp-vm1.toml:configs/vms/linux-rk3588-aarch64-smp-vm2.toml LOG=debug GICV3=y upload
+
+# OR: make ARCH=aarch64 PLATFORM=configs/platforms/aarch64-rk3588j-hv.toml VM_CONFIGS=configs/vms/linux-rk3588-aarch64-smp.toml LOG=debug GICV3=y upload
 ```
 
 * copy to tftp dir (make xxx upload will copy the image to `/srv/tftp/axvisor` automatically)
@@ -101,11 +103,12 @@ cp axvisor_aarch64-rk3588j.img /srv/tftp/axvisor
 
 ```bash
 # 这是 tftp 服务器所在的主机 ip
-setenv serverip 192.168.50.97
+setenv serverip 192.168.10.50
 # 这是 rk3588 所在设备的 ip (Firefly Linux 自己 DHCP 拿到的地址)
-setenv ipaddr 192.168.50.8
+setenv ipaddr 192.168.10.104
 # 使用 tftp 加载镜像到指定内存地址并 boot
-setenv serverip 192.168.50.97;setenv ipaddr 192.168.50.8;tftp 0x00480000 ${serverip}:axvisor;tftp 0x10000000 ${serverip}:rk3588_dtb.bin;bootm 0x00480000 - 0x10000000;
+setenv serverip 192.168.10.50;setenv ipaddr 192.168.10.104;tftp 0x00480000 ${serverip}:axvisor;ext4load mmc 0:3 0x10000000 rk-kernel.dtb;bootm 0x00480000 - 0x10000000;
+
 ```
 
 The VM2 will wait for several seconds before boot to allow VM1 to setup clocks of the whole SoC first.

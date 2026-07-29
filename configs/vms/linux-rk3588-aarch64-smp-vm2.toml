@@ -30,13 +30,12 @@ ramdisk_load_addr = 0x1_0a20_0000
 # load from memory
 image_location = "memory"
 # The file path of the kernel image.
-#kernel_path = "Image-5.10.198-rt89-preempt.bin"
 kernel_path = "Image-5.10.198.bin"
 # The file path of the device tree blob (DTB).
 dtb_path = "aio-rk3588-jd4-vm2.dtb"
 # The file path of the ramdisk image.
 #ramdisk_path = "ramdisk.img" # it can boot rootfs of sata hard disk
-ramdisk_path = "alpine-initramfs.cpio.gz"
+ramdisk_path = "alpine-initramfs-modules.cpio.gz"
 
 
 # load from file system.

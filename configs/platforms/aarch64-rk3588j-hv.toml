@@ -10,10 +10,12 @@ platform = "aarch64-rk3588j" # str
 # Platform family.
 family = "aarch64-rk3588j"
 
+# rk3588jd4 Memory DRAM0: 0x0020_0000 ~ 0x0840_0000
+#                  DRAM1: 0x0940_0000 ~ 0xf000_0000
 # Base address of the whole physical memory.
-phys-memory-base = 0x20_0000 # uint
+phys-memory-base = 0x0020_0000 # uint
 # Size of the whole physical memory.
-phys-memory-size = 0x800_0000    # uint
+phys-memory-size = 0x0820_0000 # uint
 # Base physical address of the kernel image.
 kernel-base-paddr = 0x48_0000 # uint
 # Base virtual address of the kernel image.

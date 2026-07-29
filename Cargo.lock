@@ -292,6 +292,8 @@ dependencies = [
  "cfg-if",
  "log",
  "memory_addr",
+ "range-alloc",
+ "spin",
 ]
 
 [[package]]
@@ -1274,6 +1276,11 @@ checksum = "1885c039570dc00dcb4ff087a89e185fd56bae234ddc7f056a945bf36467248d"
 dependencies = [
  "proc-macro2",
 ]
+
+[[package]]
+name = "range-alloc"
+version = "0.1.4"
+source = "git+https://github.com/elliott10/range-alloc.git?rev=fc826e54#fc826e54dab9072be5358a1b0e7fc34503d6630d"
 
 [[package]]
 name = "raw-cpuid"

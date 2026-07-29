@@ -28,7 +28,7 @@ impl AxVMHal for AxVMHalImpl {
                 PAGE_SIZE_4K,
             )
             .map_err(|err| {
-                error!(
+                warn!(
                     "Failed to allocate memory region [{:?}~{:?}]: {:?}",
                     base,
                     base + size,

@@ -11,20 +11,21 @@ vm_type = 1
 cpu_num = 1
 # Guest vm physical cpu sets.
 phys_cpu_sets = [2]
+phys_cpu_ids = [0x01]
 
 #
 # Vm kernel configs
 #
 [kernel]
 # The entry point of the kernel image.
-entry_point = 0x4020_0000
+entry_point = 0x4008_0000
 # The location of image: "memory" | "fs".
 # Load from file system.
 image_location = "memory"
 # The file path of the kernel image.
-kernel_path = "helloworld_aarch64-qemu-virt_1.bin"
+kernel_path = "shell_aarch64-qemu-virt.bin"
 # The load address of the kernel image.
-kernel_load_addr = 0x4020_0000
+kernel_load_addr = 0x4008_0000
 ## Load from memory
 # image_location = "memory"
 ## The file path of the kernel image.
@@ -34,7 +35,7 @@ kernel_load_addr = 0x4020_0000
 # Memory regions with format (`base_paddr`, `size`, `flags`, `map_type`).
 # For `map_type`, 0 means `MAP_ALLOC`, 1 means `MAP_IDENTICAL`.
 memory_regions = [
-    [0x4000_0000, 0x100_0000, 0x7, 0], # Low RAM		    16M 0b00111 R|W|EXECUTE
+    [0x4000_0000, 0x0400_0000, 0x7, 0], # Low RAM, 64M 0b00111 R|W|EXECUTE
 ]
 
 #
@@ -48,8 +49,8 @@ emu_devices = []
 # Pass-through devices.
 # Name Base-Ipa Base-Pa Length Alloc-Irq.
 passthrough_devices = [
-    ["intc@8000000", 0x800_0000, 0x800_0000, 0x50_000, 0x1],
-    ["pl011@9000000", 0x900_0000, 0x900_0000, 0x1000, 0x1],
+    ["intc_gicd", 0x0800_0000, 0x0800_0000, 0x10000, 0x1],
+    ["intc_gicr1", 0x080c_0000, 0x080c_0000, 0x20000, 0x1],
     ["pl011@9040000", 0x904_0000, 0x904_0000, 0x1000, 0x1],
     ["pl031@9010000", 0x901_0000, 0x901_0000, 0x1000, 0x1],
     ["pl061@9030000", 0x903_0000, 0x903_0000, 0x1000, 0x1],

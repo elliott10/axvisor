@@ -402,8 +402,11 @@
 	};
 
 	chosen {
+                // "console=ttyAMA0 rdinit=/bin/sh"
 		bootargs = "earlycon console=ttyAMA0 root=/dev/vda rw audit=0 default_hugepagesz=32M hugepagesz=32M hugepages=4";
 		stdout-path = "/pl011@9000000";
+		linux,initrd-start = <0x00 0xa0000000>; // To boot up from ramdisk
+		linux,initrd-end = <0x00 0xa4000000>;
 		rng-seed = <0x79361ef3 0x1a4e5964 0x9fb01da 0x749b376f 0x7036ec7c 0xdea25f0c 0x79d7ee4e 0xe2e216af>;
 		kaslr-seed = <0x2758c1 0xf528d3d5>;
 	};

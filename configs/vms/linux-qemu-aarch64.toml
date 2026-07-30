@@ -11,6 +11,7 @@ vm_type = 1
 cpu_num = 1
 # Guest vm physical cpu sets.
 phys_cpu_sets = [1]
+phys_cpu_ids = [0x00]
 
 #
 # Vm kernel configs
@@ -39,8 +40,10 @@ dtb_load_addr = 0x8000_0000
 
 ## The file path of the ramdisk image.
 # ramdisk_path = ""
+ramdisk_path = "alpine-initramfs-ttyama0.cpio.gz"
 ## The load address of the ramdisk image.
 # ramdisk_load_addr = 0
+ramdisk_load_addr = 0xa000_0000
 ## The path of the disk image.
 # disk_path = "disk.img"
 

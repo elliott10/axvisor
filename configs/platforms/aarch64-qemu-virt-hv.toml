@@ -12,7 +12,7 @@ family = "aarch64-qemu-virt"        # str
 
 # Base address of the whole physical memory.
 phys-memory-base = 0x4000_0000      # uint
-# Size of the whole physical memory. (2GB)
+# Size of the whole physical memory. (4GB)
 phys-memory-size = 0x1_0000_0000       # uint
 # Base physical address of the kernel image.
 kernel-base-paddr = 0x4008_0000     # uint

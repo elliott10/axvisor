@@ -1,5 +1,8 @@
 use alloc::{collections::BTreeMap, vec::Vec};
 
+use core::sync::atomic::{AtomicUsize, Ordering};
+use std::os::arceos::{api::{self, task::{ax_wait_queue_wake, AxCpuMask}}, modules::{axhal, axtask}};
+
 use axaddrspace::GuestPhysAddr;
 use axstd::sync::atomic::{AtomicUsize, Ordering};
 use axtask::{AxTaskRef, TaskExtRef, TaskInner, WaitQueue};
@@ -317,18 +320,23 @@ fn vcpu_run() {
             Ok(exit_reason) => match exit_reason {
                 AxVCpuExitReason::Hypercall { nr, args } => {
                     debug!("Hypercall [{}] args {:x?}", nr, args);
+                    use crate::vmm::hvc::HyperCall;
 
-                    if nr == 0xf785 && args[0] == 0xdead_beaf_1234_5678 {
-                        debug!(
-                            "VM[{}] Vcpu[{}] send mock interrupt injection vmcall",
-                            vm_id, vcpu_id
-                        );
-
-                        // vm.inject_interrupt_to_vcpu(cpumask::CpuMask::one_shot(vcpu_id), 0x66)
-                        //     .unwrap();
+                    match HyperCall::new(vcpu.clone(), vm.clone(), nr, args) {
+                        Ok(hypercall) => {
+                            let ret_val = match hypercall.execute() {
+                                Ok(ret_val) => ret_val as isize,
+                                Err(err) => {
+                                    warn!("Hypercall [{:#x}] failed: {:?}", nr, err);
+                                    -1
+                                }
+                            };
+                            vcpu.set_return_value(ret_val as usize);
+                        }
+                        Err(err) => {
+                            warn!("Hypercall [{:#x}] failed: {:?}", nr, err);
+                        }
                     }
-
-                    vcpu.set_gpr(0, !args[1] as _);
                 }
                 AxVCpuExitReason::FailEntry {
                     hardware_entry_failure_reason,
@@ -392,17 +400,9 @@ fn vcpu_run() {
                     warn!("VM[{}] run VCpu[{}] SystemDown", vm_id, vcpu_id);
                     vm.shutdown().expect("VM shutdown failed");
                 }
-                AxVCpuExitReason::SendIPI {
-                    target_cpu,
-                    target_cpu_aux,
-                    send_to_all,
-                    send_to_self,
-                    vector,
-                } => {
+                AxVCpuExitReason::SendIPI { target_cpu, target_cpu_aux, send_to_all, send_to_self, vector } => {
                     if send_to_all || send_to_self {
-                        unimplemented!(
-                            "SendIPI with send_to_all or send_to_self is not implemented yet"
-                        );
+                        unimplemented!("SendIPI with send_to_all or send_to_self is not implemented yet");
                     }
 
                     #[cfg(target_arch = "aarch64")]
@@ -412,14 +412,15 @@ fn vcpu_run() {
                         let aff1 = (target_cpu >> 8) & 0xff;
                         let irm = (send_to_all as u64);
 
-                        let icc_sgi1r_value = (vector as u64) << 24
-                            | aff3 << 48
-                            | aff2 << 32
-                            | aff1 << 16
-                            | irm << 40
-                            | target_cpu_aux;
+                        let icc_sgi1r_value = 
+                            (vector as u64) << 24 |
+                            aff3 << 48 |
+                            aff2 << 32 |
+                            aff1 << 16 |
+                            irm << 40 |
+                            target_cpu_aux;
 
-                        trace!(
+                        debug!(
                             "VM[{}] run VCpu[{}] SendIPI, target_cpu={:#x}, target_cpu_aux={:#x}, vector={}, icc_sgi1r_value={:#x}",
                             vm_id, vcpu_id, target_cpu, target_cpu_aux, vector, icc_sgi1r_value
                         );
@@ -438,8 +439,9 @@ fn vcpu_run() {
                 }
             },
             Err(err) => {
-                warn!("VM[{}] run VCpu[{}] get error {:?}", vm_id, vcpu_id, err);
-                wait(vm_id)
+                error!("VM[{}] run VCpu[{}] get error {:?}", vm_id, vcpu_id, err);
+                // wait(vm_id)
+                vm.shutdown().expect("VM shutdown failed");
             }
         }
 

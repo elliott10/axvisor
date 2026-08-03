@@ -1,40 +1,43 @@
 [submodule "crates/arceos"]
 	path = crates/arceos
-	url = https://github.com/arceos-hypervisor/arceos.git
-	branch = rk3588_jd4
+	url = https://github.com/elliott10/arceos.git
+	branch = axvisor-rk3588_jd4
 [submodule "crates/arm_gicv2"]
 	path = crates/arm_gicv2
-	url = https://github.com/arceos-hypervisor/arm_gicv2.git
-	branch = debin/2vm_timer
+	url = https://github.com/elliott10/arm_gicv2.git
+	branch = axvisor-2vm_timer
 [submodule "crates/arm_vcpu"]
 	path = crates/arm_vcpu
-	url = https://github.com/arceos-hypervisor/arm_vcpu.git
-	branch = rk3588_jd4_vgicv3_ivc
+	url = https://github.com/elliott10/arm_vcpu.git
+	branch = vgicv3_ivc
 [submodule "crates/arm_vgic"]
 	path = crates/arm_vgic
-	url = https://github.com/arceos-hypervisor/arm_vgic.git
-	branch = rk3588_jd4_1vm
+	url = https://github.com/elliott10/arm_vgic.git
+	branch = vgicv3
 [submodule "crates/axaddrspace"]
 	path = crates/axaddrspace
-	url = https://github.com/arceos-hypervisor/axaddrspace.git
-	branch = rk3588_jd4
+	url = https://github.com/elliott10/axaddrspace.git
+	branch = axvisor-paging
 [submodule "crates/axvcpu"]
 	path = crates/axvcpu
-	url = https://github.com/arceos-hypervisor/axvcpu.git
+	url = https://github.com/elliott10/axvcpu.git
 	branch = inject_interrupt_vgicv3_ivc
 [submodule "crates/axvm"]
 	path = crates/axvm
-	url = https://github.com/arceos-hypervisor/axvm.git
-	branch = rk3588_jd4_1vm
+	url = https://github.com/elliott10/axvm.git
+	branch = ivc
 [submodule "crates/page_table_multiarch"]
 	path = crates/page_table_multiarch
 	url = https://github.com/arceos-org/page_table_multiarch.git
 	branch = rk3588_jd4
 [submodule "crates/axdevice"]
 	path = crates/axdevice
-	url = https://github.com/arceos-hypervisor/axdevice.git
-	branch = inject_interrupt
+	url = https://github.com/elliott10/axdevice.git
+	branch = ivc
 [submodule "crates/axdevice_crates"]
 	path = crates/axdevice_crates
-	url = https://github.com/arceos-hypervisor/axdevice_crates.git
-	branch = inject_interrupt
+	url = https://github.com/elliott10/axdevice_crates.git
+	branch = inject_interrupt_ivc
+[submodule "crates/axhvc"]
+	path = crates/axhvc
+	url = https://github.com/elliott10/axhvc.git

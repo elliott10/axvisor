@@ -58,7 +58,7 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
             if region.size == 0 {
                 continue;
             }
-            warn!("DTB memory region: {:?}", region);
+            info!("DTB memory region: {:?}", region);
             vm_cfg.add_memory_region(VmMemConfig {
                 gpa: region.address as usize,
                 size: region.size as usize,
@@ -69,11 +69,11 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
     }
 
     for reserved in fdt.reserved_memory() {
-        warn!("Find reserved memory: {:?}", reserved.name());
+        info!("Find reserved memory: {:?}", reserved.name());
     }
 
     for mem_reserved in fdt.memory_reservation_block() {
-        warn!("Find memory reservation block: {:?}", mem_reserved);
+        info!("Find memory reservation block: {:?}", mem_reserved);
     }
 
     for node in fdt.all_nodes() {
@@ -87,7 +87,7 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
         if let Some(status) = node.status() {
             if status == Status::Disabled {
                 // Skip disabled nodes
-                trace!("DTB node: {} is disabled", name);
+                debug!("DTB node: {} is disabled", name);
                 // continue;
             }
         }
@@ -125,7 +125,7 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
                 warn!("node: {} no interrupt parent!", name);
             }
 
-            trace!("node: {} interrupts:", name);
+            debug!("node: {} interrupts:", name);
 
             for interrupt in interrupts {
                 // <GIC_SPI/GIC_PPI, IRQn, trigger_mode>
@@ -133,7 +133,7 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
                     match k {
                         0 => {
                             if v == 0 {
-                                trace!("node: {}, GIC_SPI", name);
+                                debug!("node: {}, GIC_SPI", name);
                             } else {
                                 warn!(
                                     "node: {}, intr type: {}, not GIC_SPI, not supported!",
@@ -143,11 +143,11 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
                             }
                         }
                         1 => {
-                            trace!("node: {}, interrupt id: 0x{:x}", name, v);
+                            debug!("node: {}, interrupt id: 0x{:x}", name, v);
                             vm_cfg.add_pass_through_spi(v);
                         }
                         2 => {
-                            trace!("node: {}, interrupt mode: 0x{:x}", name, v);
+                            debug!("node: {}, interrupt mode: 0x{:x}", name, v);
                         }
                         _ => {
                             warn!("unknown interrupt property {}:0x{:x}", k, v)
@@ -161,7 +161,7 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
             for reg in regs {
                 if reg.address < 0x1000 {
                     // Skip registers with address less than 0x10000.
-                    trace!(
+                    debug!(
                         "Skipping DTB node {} with register address {:#x} < 0x10000",
                         node.name(),
                         reg.address
@@ -173,7 +173,7 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
                     let start = reg.address as usize;
                     let end = start + size as usize;
                     if vm_cfg.contains_memory_range(&(start..end)) {
-                        trace!(
+                        debug!(
                             "Skipping DTB node {} with register address {:#x} and size {:#x} as it overlaps with existing memory regions",
                             node.name(),
                             reg.address,
@@ -189,7 +189,7 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
                         length: size as _,
                         irq_id: 0,
                     };
-                    trace!("Adding {:x?}", pt_dev);
+                    debug!("Adding {:x?}", pt_dev);
                     vm_cfg.add_pass_through_device(pt_dev);
                 }
             }

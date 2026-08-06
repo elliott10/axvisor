@@ -55,7 +55,7 @@ percpu = { version = "0.2", features = ["arm-el2"] }
 
 axdevice = { git = "https://github.com/arceos-hypervisor/axdevice.git", branch = "inject_interrupt_vgicv3" }
 axdevice_base = { git = "https://github.com/arceos-hypervisor/axdevice_crates.git", branch = "inject_interrupt" }
-axvisor_api = { git = "https://github.com/arceos-hypervisor/axvisor_api.git", branch = "inject_interrupt" }
+axvisor_api = { git = "https://github.com/arceos-hypervisor/axvisor_api.git", rev = "d4a320c7" } # branch = "inject_interrupt"
 
 fdt-parser = "0.4"
 
@@ -96,6 +96,9 @@ path = "crates/axdevice"
 # 183ad736@axdevice_crates/inject_interrupt
 [patch."https://github.com/arceos-hypervisor/axdevice_crates.git".axdevice_base]
 path = "crates/axdevice_crates/axdevice_base"
+
+[patch."https://github.com/arceos-hypervisor/axvmconfig.git".axvmconfig]
+path = "crates/axvmconfig"
 
 #OR: axdevice@a568439b, axdevice_crates@9e42a6c1, axvmconfig@19e73fc7
 

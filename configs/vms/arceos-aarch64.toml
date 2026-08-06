@@ -11,26 +11,28 @@ vm_type = 1
 cpu_num = 1
 # Guest vm physical cpu sets.
 phys_cpu_sets = [2]
-phys_cpu_ids = [0x01]
+
+# phys_cpu_ids = [0x01]
+# 注, phys_cpu_ids若设置错误，可能导致中断无法触发给正确的CPU核心
 
 #
 # Vm kernel configs
 #
 [kernel]
 # The entry point of the kernel image.
-entry_point = 0x4008_0000
+# entry_point = 0x4008_0000
+entry_point = 0x4020_0000
+# The load address of the kernel image.
+# kernel_load_addr = 0x4008_0000
+kernel_load_addr = 0x4020_0000
 # The location of image: "memory" | "fs".
 # Load from file system.
 image_location = "memory"
 # The file path of the kernel image.
 # kernel_path = "shell_aarch64-qemu-virt.bin"
-kernel_path = "/home/hky/workspace/arceos/arceos/examples/ivc_tester/ivc_tester_aarch64-qemu-virt.bin"
-# The load address of the kernel image.
-kernel_load_addr = 0x4008_0000
+kernel_path = "../../crates/arceos/examples/ivc_tester/ivc_tester_aarch64-qemu-virt.bin"
 ## Load from memory
 # image_location = "memory"
-## The file path of the kernel image.
-# kernel_path = ""
 ## The file path of the device tree blob (DTB).
 # dtb_path = ""
 # Memory regions with format (`base_paddr`, `size`, `flags`, `map_type`).

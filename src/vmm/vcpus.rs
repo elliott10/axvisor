@@ -1,17 +1,11 @@
 use alloc::{collections::BTreeMap, vec::Vec};
-
-use core::sync::atomic::{AtomicUsize, Ordering};
-use std::os::arceos::{api::{self, task::{ax_wait_queue_wake, AxCpuMask}}, modules::{axhal, axtask}};
+use axstd::sync::atomic::{AtomicUsize, Ordering};
+use std::os::arceos::{api::{self, task::{ax_wait_queue_wake, AxCpuMask}}, modules::{axhal::{self, time::busy_wait}, axtask}};
 
 use axaddrspace::GuestPhysAddr;
-use axstd::sync::atomic::{AtomicUsize, Ordering};
 use axtask::{AxTaskRef, TaskExtRef, TaskInner, WaitQueue};
 use axvcpu::{AxVCpuExitReason, VCpuState};
 use core::time::Duration;
-use std::os::arceos::api;
-use std::os::arceos::api::task::{AxCpuMask, ax_wait_queue_wake};
-use std::os::arceos::modules::axhal::time::busy_wait;
-use std::os::arceos::modules::{axhal, axtask};
 
 use crate::task::TaskExt;
 use crate::vmm::{VCpuRef, VMRef};
@@ -302,7 +296,7 @@ fn vcpu_run() {
     let vcpu_id = vcpu.id();
 
     // boot delay
-    let boot_delay_sec = (vm_id - 1) * 10;
+    let boot_delay_sec = (vm_id - 1) * 4;
     if vcpu_id == 0 {
         info!("VM[{}] boot delay: {}s", vm_id, boot_delay_sec);
         busy_wait(Duration::from_secs(boot_delay_sec as _));

@@ -92,12 +92,42 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
             }
         }
 
-        // Skip the interrupt controller, as we will use vGIC
-        // TODO: filter with compatible property and parse its phandle from DT; maybe needs a second pass?
+        // Skip the interrupt controller and ITS, as we will use vGIC and vGITS
         const GIC_PHANDLE: usize = 1;
-        if name.starts_with("interrupt-controller") {
+        if name.starts_with("interrupt-controller")
+            || name.starts_with("intc")
+            || name.starts_with("its")
+            || name.starts_with("msi-controller")
+        {
             info!("skipping node {} to use vGIC", name);
             continue;
+        }
+
+        // Collect all GIC_SPI interrupts from PCIe interrupt-map if present
+        if let Some(int_map) = node.propertys().find(|p| p.name == "interrupt-map") {
+            let val = int_map.raw_value();
+            debug!("node: {} has interrupt-map property, length {}", name, val.len());
+            let cells: Vec<u32> = val
+                .chunks_exact(4)
+                .map(|chunk| u32::from_be_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]))
+                .collect();
+
+            // Standard PCIe on ARM GIC has 8 cells per entry:
+            // [child_addr(3), child_irq(1), parent_phandle(1), parent_type(1), parent_irq(1), trigger(1)]
+            if cells.len() % 8 == 0 {
+                for chunk in cells.chunks_exact(8) {
+                    let parent_type = chunk[5];
+                    let parent_irq = chunk[6];
+                    if parent_type == 0 {
+                        // 从 PCIe 节点的 interrupt-map 提取 SPI 3、4、5、6 并加入 vm_cfg.pass_through_spis，保证 PCIe 无论使用 MSI-X 还是降级到 INTx 都能正常响应中断
+                        // GIC_SPI
+                        debug!("node: {}, found PCIe mapped SPI: 0x{:x}", name, parent_irq);
+                        if !vm_cfg.pass_through_spis().contains(&parent_irq) {
+                            vm_cfg.add_pass_through_spi(parent_irq);
+                        }
+                    }
+                }
+            }
         }
 
         // Collect all GIC_SPI interrupts and add them to vGIC
@@ -189,7 +219,7 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
                         length: size as _,
                         irq_id: 0,
                     };
-                    debug!("Adding {:x?}", pt_dev);
+                    debug!("Adding pass through device: {:x?}", pt_dev);
                     vm_cfg.add_pass_through_device(pt_dev);
                 }
             }

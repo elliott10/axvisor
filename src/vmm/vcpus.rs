@@ -296,7 +296,7 @@ fn vcpu_run() {
     let vcpu_id = vcpu.id();
 
     // boot delay
-    let boot_delay_sec = (vm_id - 1) * 4;
+    let boot_delay_sec = (vm_id - 1) * 8;
     if vcpu_id == 0 {
         info!("VM[{}] boot delay: {}s", vm_id, boot_delay_sec);
         busy_wait(Duration::from_secs(boot_delay_sec as _));

@@ -41,6 +41,3 @@
 [submodule "crates/axhvc"]
 	path = crates/axhvc
 	url = https://github.com/elliott10/axhvc.git
-[submodule "crates/axvmconfig"]
-	path = crates/axvmconfig
-	url = https://github.com/elliott10/axvmconfig.git

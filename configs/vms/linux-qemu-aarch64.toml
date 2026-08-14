@@ -66,8 +66,9 @@ passthrough_devices = [
     # # a003000.virtio_mmio virtio_mmio@a003000 
     # # a003200.virtio_mmio virtio_mmio@a003200
     # ["virtio_mmio", 0xa00_0000, 0xa00_0000, 0x4000, 0x1],
-    ["low-memory", 0x0, 0x0, 0x2000_0000, 0x1],
-    ["pci", 0x8000000000, 0x8000000000, 0x10000, 0x1],
+    # ["low-memory", 0x0, 0x0, 0x2000_0000, 0x1],
+    ["PCIe_MMIO32", 0x10000000, 0x10000000, 0x2eff0000, 0x1],
+    ["PCIe_MMIO64", 0x80_00000000, 0x80_00000000, 0x10000, 0x1],
 ]
 
 # Emu_devices.

@@ -10,6 +10,9 @@ dtc -o configs/vms/qemu_gicv3.dtb -O dtb -I dts configs/vms/qemu_gicv3.dts
 make ARCH=aarch64 PLATFORM=configs/platforms/aarch64-qemu-virt-hv.toml defconfig
 make ARCH=aarch64 PLATFORM=configs/platforms/aarch64-qemu-virt-hv.toml LOG=debug VM_CONFIGS=configs/vms/linux-qemu-aarch64.toml:configs/vms/arceos-aarch64.toml GICV3=y NET=y SMP=2 DISK_IMG=configs/vms/ubuntu-22.04-rootfs_ext4.img SECOND_SERIAL=y run
 
+# Run 2 Linux VM on aarch64 Qemu:
+make ARCH=aarch64 PLATFORM=configs/platforms/aarch64-qemu-virt-hv.toml LOG=info VM_CONFIGS=configs/vms/linux-qemu-aarch64.toml:configs/vms/linux-qemu-aarch64-vm2.toml GICV3=y NET=y SMP=2 DISK_IMG=configs/vms/ubuntu-22.04-rootfs_ext4.img SECOND_SERIAL=y run
+
 # 注, arm_vcpu axaddrspace 等crates, 使用4级页表
 # 推荐使用 Qemu 10 以上版本
 

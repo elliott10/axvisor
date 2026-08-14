@@ -97,9 +97,6 @@ path = "crates/axdevice"
 [patch."https://github.com/arceos-hypervisor/axdevice_crates.git".axdevice_base]
 path = "crates/axdevice_crates/axdevice_base"
 
-[patch."https://github.com/arceos-hypervisor/axvmconfig.git".axvmconfig]
-path = "crates/axvmconfig"
-
 #OR: axdevice@a568439b, axdevice_crates@9e42a6c1, axvmconfig@19e73fc7
 
 # 6aeef07a@arm_vgic/rk3588_jd4_1vm

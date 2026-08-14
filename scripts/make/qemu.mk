@@ -91,9 +91,9 @@ ifeq ($(SECOND_SERIAL), n)
 endif
 
 qemu_args-$(SECOND_SERIAL) +=  -serial mon:stdio \
-  -serial telnet:localhost:$(TELNET_PORT),server
+  -serial telnet:0.0.0.0:$(TELNET_PORT),server
 
-qemu_args-$(THIRD_SERIAL) += -serial telnet:localhost:$(AUX_TELNET_PORT),server
+qemu_args-$(THIRD_SERIAL) += -serial telnet:0.0.0.0:$(AUX_TELNET_PORT),server
 
 qemu_args-debug := $(qemu_args-y) -s -S
 

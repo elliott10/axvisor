@@ -12,6 +12,8 @@ cpu_num = 1
 # Guest vm physical cpu sets.
 phys_cpu_sets = [1]
 
+phys_cpu_ids = [0x00]
+
 #
 # Vm kernel configs
 #
@@ -22,7 +24,7 @@ entry_point = 0x8008_0000
 # load from memory.
 image_location = "memory"
 # The file path of the kernel image.
-kernel_path = "linux-5.10.198.bin"
+kernel_path = "Image-5.10.264.bin"
 # The load address of the kernel image.
 kernel_load_addr = 0x8008_0000
 # The file path of the device tree blob (DTB).
@@ -36,6 +38,10 @@ dtb_load_addr = 0x8000_0000
 # kernel_path = "linux-arceos-aarch64.bin"
 ## The file path of the device tree blob (DTB).
 # dtb_path = "linux-rk3588.dtb"
+
+# ramdisk
+# bios_path = "alpine-initramfs-ttyama0.cpio.gz"
+# bios_load_addr = 0xbb00_0000
 
 ## The file path of the ramdisk image.
 # ramdisk_path = ""
@@ -70,5 +76,5 @@ passthrough_devices = [
 # Emu_devices.
 # Name Base-Ipa Ipa_len Alloc-Irq Emu-Type EmuConfig.
 emu_devices = [
-    ["ivc-channel", 0xd000_0000, 0x1000_0000, 0x0, 0x1, []],
+    ["ivc-channel", 0xd000_0000, 0x1000_0000, 0x0, 0xa, []],
 ]

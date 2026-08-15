@@ -35,10 +35,10 @@ impl HyperCall {
                 let shm_size_ptr = GuestPhysAddr::from_usize(self.args[2] as usize);
 
                 info!(
-                    "VM[{}] HyperCall {:?} key {:#x}",
+                    "VM[{}] key: {:#x}, HyperCall {:?}",
                     self.vm.id(),
+                    key,
                     self.code,
-                    key
                 );
                 // User will pass the size of the shared memory region,
                 // we will allocate the shared memory region based on this size.
@@ -69,10 +69,10 @@ impl HyperCall {
                 let key = self.args[0] as usize;
 
                 info!(
-                    "VM[{}] HyperCall {:?} with key {:#x}",
+                    "VM[{}] key: {:#x}, HyperCall {:?}",
                     self.vm.id(),
+                    key,
                     self.code,
-                    key
                 );
                 let (base_gpa, size) = ivc::unpublish_channel(self.vm.id(), key)?.unwrap();
                 self.vm.unmap_region(base_gpa, size)?;

@@ -47,7 +47,7 @@ pub fn unpublish_channel(
             axerrno::ax_err_type!(
                 NotFound,
                 format!(
-                    "IVC channel for publisher VM {} with key {} has no base GPA, it may have been marked as unpublished",
+                    "IVC channel for publisher VM {} with key {:#x} has no base GPA, it may have been marked as unpublished",
                     publisher_vm_id, key
                 )
             )
@@ -63,7 +63,7 @@ pub fn unpublish_channel(
         Err(axerrno::ax_err_type!(
             NotFound,
             format!(
-                "IVC channel for publisher VM {} with key {} not found",
+                "IVC channel for publisher VM {} with key {:#x} not found",
                 publisher_vm_id, key
             )
         ))
@@ -78,7 +78,7 @@ pub fn get_channel_size(publisher_vm_id: usize, key: usize) -> AxResult<usize> {
         Err(axerrno::ax_err_type!(
             NotFound,
             format!(
-                "IVC channel for publisher VM {} with key {} not found",
+                "IVC channel for publisher VM {} with key {:#x} not found",
                 publisher_vm_id, key
             )
         ))
@@ -248,7 +248,7 @@ impl<H: PagingHandler> IVCChannel<H> {
         channel.header_mut().publisher_id = publisher_vm_id as u64;
         channel.header_mut().key = key as u64;
 
-        debug!("Allocated IVCChannel: {:?}", channel);
+        debug!("Allocated IVCChannel: {:?}, HPA:{:#x}, Size:{}", channel, shared_region_base, shared_region_size);
 
         Ok(channel)
     }

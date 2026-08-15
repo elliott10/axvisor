@@ -280,7 +280,14 @@ fn vcpu_run() {
     let vm_id = vm.id();
     let vcpu_id = vcpu.id();
 
-    info!("VM[{}] VCpu[{}] waiting for running", vm.id(), vcpu.id());
+    // VM boot delay
+    if vcpu_id == 0 {
+        let boot_delay_sec = (vm_id - 1) * 8;
+        info!("VM[{}] boot delay: {}s", vm_id, boot_delay_sec);
+        busy_wait(core::time::Duration::from_secs(boot_delay_sec as _));
+    }
+
+    debug!("VM[{}] VCpu[{}] waiting for running", vm.id(), vcpu.id());
     wait_for(vm_id, || vm.running());
 
     info!("VM[{}] VCpu[{}] running...", vm.id(), vcpu.id());

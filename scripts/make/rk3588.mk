@@ -2,6 +2,7 @@ RK3588_GITHUB_URL = https://github.com/arceos-hypervisor/platform_tools/releases
 RK3588_MKIMAGE = ./tools/rk3588/mkimage
 
 OUT_IMG := $(OUT_DIR)/$(APP_NAME)_$(PLAT_NAME).img
+TARGET_IMG := axvisor-board1
 
 .PHONY: build_image
 

@@ -87,8 +87,8 @@ pub fn parse_vm_dtb(vm_cfg: &mut AxVMConfig, dtb: &[u8]) {
         if let Some(status) = node.status() {
             if status == Status::Disabled {
                 // Skip disabled nodes
-                debug!("DTB node: {} is disabled", name);
-                // continue;
+                debug!("DTB node: {} is disabled, skipping", name);
+                continue;
             }
         }
 

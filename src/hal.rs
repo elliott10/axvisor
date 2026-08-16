@@ -127,6 +127,11 @@ pub(crate) fn enable_virtualization() {
     use arceos::api::task::{AxCpuMask, ax_set_current_affinity};
     use arceos::modules::axhal::cpu::this_cpu_id;
 
+    // Before enabling virtualization, Clear the uart interrupt of HV
+    // To prevent the irq of HV fromm interfering with the VM
+    // eg: VM Linux panic: watchdog: BUG: soft lockup - CPU#0 stuck for 22s
+    axhal::irq::set_enable(config::devices::UART_IRQ + 32, false);
+
     static CORES: AtomicUsize = AtomicUsize::new(0);
 
     info!("Enabling hardware virtualization support on all cores...");

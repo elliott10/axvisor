@@ -816,6 +816,7 @@ dependencies = [
 [[package]]
 name = "axvmconfig"
 version = "0.1.0"
+source = "git+https://github.com/elliott10/axvmconfig.git?rev=9a76ff85#9a76ff85af01727864781ca178ae4c29b696f358"
 dependencies = [
  "axerrno 0.1.2",
  "log",

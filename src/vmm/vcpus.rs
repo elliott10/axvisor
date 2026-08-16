@@ -343,6 +343,9 @@ fn vcpu_run() {
                 AxVCpuExitReason::ExternalInterrupt { vector } => {
                     debug!("VM[{}] run VCpu[{}] get irq {}", vm_id, vcpu_id, vector);
 
+                    // Identify if this is a Guest PPI (16..32, excluding HV EL2 timer) or an assigned Guest pass-through SPI (32..1020)
+                    // then it should be `vcpu.inject_interrupt(vector)`
+
                     // TODO: maybe move this irq dispatcher to lower layer to accelerate the interrupt handling
                     axhal::irq::handler_irq(vector as usize);
                     super::timer::check_events();

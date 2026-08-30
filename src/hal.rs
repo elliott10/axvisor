@@ -108,7 +108,7 @@ impl AxVCpuHal for AxVCpuHalImpl {
     #[cfg(target_arch = "aarch64")]
     fn irq_hanlder() {
         let irq_num = Self::irq_fetch();
-        debug!("IRQ handler {irq_num}");
+        debug!("VCPU IRQ handler {irq_num}");
         axhal::irq::handler_irq(irq_num);
     }
 }

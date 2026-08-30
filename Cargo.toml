@@ -34,14 +34,14 @@ axstd = { git = "https://github.com/arceos-hypervisor/arceos.git", branch = "vmm
     "multitask",
     "smp",
     "gicv3",
-    # "sched_rr"
+    "sched_rr"
 ] }
 
 # System dependent modules provided by ArceOS-Hypervisor.
 axvm = { git = "https://github.com/arceos-hypervisor/axvm.git", branch = "inject_interrupt_vgicv3_ivc" }
 axvcpu = { git = "https://github.com/arceos-hypervisor/axvcpu.git", branch = "inject_interrupt_vgicv3_ivc" }
 axaddrspace = { git = "https://github.com/arceos-hypervisor/axaddrspace.git" }
-axhvc = { git = "https://github.com/arceos-hypervisor/axhvc.git", branch = "ivc" }
+axhvc = { git = "https://github.com/elliott10/axhvc.git", branch = "ivc" }
 
 # System independent crates provided by ArceOS, these crates could be imported by remote url.
 crate_interface = "0.1"
@@ -106,6 +106,9 @@ path = "crates/arm_vgic"
 # 6aeef07a@arm_vgic/rk3588_jd4_1vm
 [patch."https://github.com/arceos-hypervisor/arm_gicv2.git".arm_gicv2]
 path = "crates/arm_gicv2"
+
+[patch."https://github.com/elliott10/axhvc.git".axhvc]
+path = "crates/axhvc"
 
 [patch.crates-io]
 # 85fb75ef@page_table_multiarch/rk3588_jd4

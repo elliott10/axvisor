@@ -215,16 +215,20 @@ fn vcpu_on(vm: VMRef, vcpu_id: usize, entry_point: GuestPhysAddr, arg: usize) {
 pub fn setup_vm_primary_vcpu(vm: VMRef) {
     info!("Initializing VM[{}]'s {} vcpus", vm.id(), vm.vcpu_num());
     let vm_id = vm.id();
-    let mut vm_vcpus = VMVCpus::new(vm.clone());
+    let vm_vcpus = VMVCpus::new(vm.clone());
+
+    // Publish the per-VM wait-queue entry BEFORE spawning the vCPU task.
+    unsafe {
+        VM_VCPU_TASK_WAIT_QUEUE.insert(vm_id, vm_vcpus);
+    }
 
     let primary_vcpu_id = 0;
 
     let primary_vcpu = vm.vcpu_list()[primary_vcpu_id].clone();
     let primary_vcpu_task = alloc_vcpu_task(vm.clone(), primary_vcpu);
-    vm_vcpus.add_vcpu_task(primary_vcpu_task);
-    unsafe {
-        VM_VCPU_TASK_WAIT_QUEUE.insert(vm_id, vm_vcpus);
-    }
+    unsafe { VM_VCPU_TASK_WAIT_QUEUE.get_mut(&vm_id) }
+        .unwrap()
+        .add_vcpu_task(primary_vcpu_task);
 }
 
 /// Finds the [`AxTaskRef`] associated with the specified vCPU of the specified VM.
@@ -270,7 +274,10 @@ fn alloc_vcpu_task(vm: VMRef, vcpu: VCpuRef) -> AxTaskRef {
     );
 
     if let Some(phys_cpu_set) = vcpu.phys_cpu_set() {
+        debug!("vcpu phys_cpu_set: {:#x}", phys_cpu_set);
         vcpu_task.set_cpumask(AxCpuMask::from_raw_bits(phys_cpu_set));
+    }else {
+        warn!("vcpu_task set_cpumask failed")
     }
     vcpu_task.init_task_ext(TaskExt::new(vm, vcpu));
 
@@ -310,25 +317,33 @@ fn vcpu_run() {
 
     loop {
         match vm.run_vcpu(vcpu_id) {
-            // match vcpu.run() {
             Ok(exit_reason) => match exit_reason {
                 AxVCpuExitReason::Hypercall { nr, args } => {
                     debug!("Hypercall [{}] args {:x?}", nr, args);
-                    use crate::vmm::hvc::HyperCall;
 
-                    match HyperCall::new(vcpu.clone(), vm.clone(), nr, args) {
-                        Ok(hypercall) => {
-                            let ret_val = match hypercall.execute() {
-                                Ok(ret_val) => ret_val as isize,
-                                Err(err) => {
-                                    warn!("Hypercall [{:#x}] failed: {:?}", nr, err);
-                                    -1
-                                }
-                            };
-                            vcpu.set_return_value(ret_val as usize);
-                        }
-                        Err(err) => {
-                            warn!("Hypercall [{:#x}] failed: {:?}", nr, err);
+                    // Guest voluntarily traps out of a busy-wait to let other vCPU
+                    // tasks sharing this physical CPU run, see axhal `hvc_vcpu_yield()`.
+                    const HVC_FUNC_VCPU_YIELD: u64 = 0x8600_0000;
+                    if nr == HVC_FUNC_VCPU_YIELD {
+                        axtask::yield_now();
+                        vcpu.set_return_value(0);
+                    } else {
+                        use crate::vmm::hvc::HyperCall;
+
+                        match HyperCall::new(vcpu.clone(), vm.clone(), nr, args) {
+                            Ok(hypercall) => {
+                                let ret_val = match hypercall.execute() {
+                                    Ok(ret_val) => ret_val as isize,
+                                    Err(err) => {
+                                        warn!("Hypercall [{:#x}] failed: {:?}", nr, err);
+                                        -1
+                                    }
+                                };
+                                vcpu.set_return_value(ret_val as usize);
+                            }
+                            Err(err) => {
+                                warn!("Hypercall [{:#x}] failed: {:?}", nr, err);
+                            }
                         }
                     }
                 }
@@ -441,6 +456,15 @@ fn vcpu_run() {
                 vm.shutdown().expect("VM shutdown failed");
             }
         }
+
+        // Safe preemption checkpoint after every VM exit: we are back on the
+        // regular host task stack here, so it is now safe to act on a
+        // resched request that was deferred while an EL2 host IRQ (e.g. the
+        // timer PPI 26) was handled on the arm_vcpu exception stack.
+        // The deferred handler only sets `need_resched`, never switches tasks,
+        // otherwise the IRQ frame at `.Lexception_return_el2` would be
+        // corrupted by the SP change of a context switch.
+        axtask::resched_if_pending();
 
         // Check if the VM is shutting down.
         if vm.shutting_down() {

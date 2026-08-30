@@ -81,7 +81,7 @@ pub fn cancel_timer(token: usize) {
 
 /// Check and process any pending timer events
 pub fn check_events() {
-    // info!("Checking timer events...");
+    info!("Checking vmm timer events...");
     // info!("now is {:#?}", axhal::time::wall_time());
     let timer_list = unsafe { TIMER_LIST.current_ref_mut_raw() };
     loop {
@@ -98,7 +98,7 @@ pub fn check_events() {
 
 /// Schedule the next timer event based on the periodic interval
 pub fn scheduler_next_event() {
-    trace!("Scheduling next event...");
+    debug!("Scheduling next event...");
     let now_ns = axhal::time::monotonic_time_nanos();
     let deadline = now_ns + PERIODIC_INTERVAL_NANOS;
     trace!("PHY deadline {} !!!", deadline);

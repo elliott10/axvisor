@@ -534,7 +534,6 @@ dependencies = [
 [[package]]
 name = "axhvc"
 version = "0.1.0"
-source = "git+https://github.com/arceos-hypervisor/axhvc.git?branch=ivc#e4ca6f919b9900f35e42b9b30863550a50432220"
 dependencies = [
  "axerrno 0.1.2",
  "numeric-enum-macro",
@@ -1429,6 +1428,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54ca06381bdd16a5397e23cf61d347b539c765e2c20b2ecc5cb36df88695c1f7"
 dependencies = [
  "cfg-if",
+ "kernel_guard",
  "percpu_macros",
  "spin",
  "x86",

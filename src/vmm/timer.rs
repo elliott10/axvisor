@@ -81,8 +81,8 @@ pub fn cancel_timer(token: usize) {
 
 /// Check and process any pending timer events
 pub fn check_events() {
-    info!("Checking vmm timer events...");
-    // info!("now is {:#?}", axhal::time::wall_time());
+    debug!("Checking vmm timer events...");
+    debug!("now is {:#?}", axhal::time::wall_time());
     let timer_list = unsafe { TIMER_LIST.current_ref_mut_raw() };
     loop {
         let now = axhal::time::wall_time();

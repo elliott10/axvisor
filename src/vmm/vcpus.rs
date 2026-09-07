@@ -358,12 +358,68 @@ fn vcpu_run() {
                 AxVCpuExitReason::ExternalInterrupt { vector } => {
                     debug!("VM[{}] run VCpu[{}] get irq {}", vm_id, vcpu_id, vector);
 
+                    // #[cfg(target_arch = "aarch64")]
+                    //
+                    // Since HCR_EL2::IMO routes all physical IRQs to EL2, every
+                    // INTID acknowledged at VM exit arrives here. Classify it:
+                    //
+                    // - SGIs (0..16): host IPIs, dispatch to the host;
+                    // - PPI 26 (HV EL2 physical timer) and PPI 25 (virtual
+                    //   interface maintenance interrupt) are owned by the
+                    //   host;
+                    // - other PPIs (16..32) are per-CPU lines of the running
+                    //   vCPU (e.g. the guest EL1 timers), inject them;
+                    // - SPIs (32..1020) assigned to this VM (from the VM DTB
+                    //   or the `Alloc-Irq` field of passthrough devices) are
+                    //   guest passthrough interrupts, inject them.
+                    //
+                    // Guest-owned interrupts are re-injected into the vCPU
+                    // through the virtual CPU interface (ICH list registers)
+                    // instead of being handled by the host.
+                    const SGI_ID_MAX: usize = 16;
+                    const PPI_ID_MAX: usize = 32;
+                    const SPI_ID_MAX: usize = 1020;
+                    const VGIC_MAINTENANCE_IRQ: usize = 25;
+
+                    let vector = vector as usize;
+                    let is_guest_irq = match vector {
+                        0..SGI_ID_MAX => false,
+                        axhal::irq::TIMER_IRQ_NUM => false,
+                        VGIC_MAINTENANCE_IRQ => false,
+                        SGI_ID_MAX..PPI_ID_MAX => true,
+                        PPI_ID_MAX..SPI_ID_MAX => vm.config().is_spi_assigned(vector),
+                        _ => false,
+                    };
+
                     // Identify if this is a Guest PPI (16..32, excluding HV EL2 timer) or an assigned Guest pass-through SPI (32..1020)
                     // then it should be `vcpu.inject_interrupt(vector)`
-
-                    // TODO: maybe move this irq dispatcher to lower layer to accelerate the interrupt handling
-                    axhal::irq::handler_irq(vector as usize);
-                    super::timer::check_events();
+                    if is_guest_irq {
+                        if vm.shutting_down() {
+                            // VM is shutting down, do not inject into guest vCPU;
+                            // complete physical interrupt so it does not linger.
+                            axhal::irq::eoi_irq(vector);
+                        } else {
+                            debug!(
+                                "VM[{}] VCpu[{}] injecting guest irq {}",
+                                vm_id, vcpu_id, vector
+                            );
+                            vcpu.inject_interrupt(vector).unwrap_or_else(|e| {
+                                error!(
+                                    "VM[{}] VCpu[{}] inject irq {} failed: {:?}",
+                                    vm_id, vcpu_id, vector, e
+                                )
+                            });
+                            // The physical INTID was already acknowledged at VM exit;
+                            // EOI it so the physical GIC drops the priority
+                            // and can keep delivering interrupts.
+                            axhal::irq::eoi_guest_irq(vector);
+                        }
+                    } else {
+                        // EL2-host-owned interrupt (e.g. the EL2 physical
+                        // timer PPI 26 driving `scheduler_timer_tick`
+                        axhal::irq::handler_irq(vector);
+                        super::timer::check_events();
+                    }
                 }
                 AxVCpuExitReason::Halt => {
                     debug!("VM[{}] run VCpu[{}] Halt", vm_id, vcpu_id);
@@ -411,6 +467,8 @@ fn vcpu_run() {
                 AxVCpuExitReason::SystemDown => {
                     warn!("VM[{}] run VCpu[{}] SystemDown", vm_id, vcpu_id);
                     vm.shutdown().expect("VM shutdown failed");
+                    #[cfg(target_arch = "aarch64")]
+                    axhal::irq::clean_up_guest_local_irqs();
                 }
                 AxVCpuExitReason::SendIPI { target_cpu, target_cpu_aux, send_to_all, send_to_self, vector } => {
                     if send_to_all || send_to_self {
@@ -437,13 +495,7 @@ fn vcpu_run() {
                             vm_id, vcpu_id, target_cpu, target_cpu_aux, vector, icc_sgi1r_value
                         );
 
-                        unsafe {
-                            core::arch::asm!(
-                                "msr icc_sgi1r_el1, {0}",
-                                in(reg) icc_sgi1r_value,
-                                options(nostack, nomem, preserves_flags)
-                            );
-                        }
+                        axhal::irq::write_icc_sgi1r(icc_sgi1r_value);
                     }
                 }
                 _ => {
@@ -472,6 +524,17 @@ fn vcpu_run() {
                 "VM[{}] VCpu[{}] shutting down because of VM shutdown",
                 vm_id, vcpu_id
             );
+
+            // If VM is shutting down, also disable all assigned pass-through SPIs in GICD
+            axhal::irq::clean_up_guest_local_irqs();
+            for &spi in vm.config().pass_through_spis() {
+                axhal::irq::set_enable((spi + 32) as usize, false);
+            }
+            for dev in vm.config().pass_through_devices() {
+                if dev.irq_id != 0 {
+                    axhal::irq::set_enable((dev.irq_id + 32) as usize, false);
+                }
+            }
 
             if mark_vcpu_exiting(vm_id) {
                 info!(

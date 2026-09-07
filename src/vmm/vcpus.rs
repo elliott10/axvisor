@@ -376,17 +376,19 @@ fn vcpu_run() {
                     // Guest-owned interrupts are re-injected into the vCPU
                     // through the virtual CPU interface (ICH list registers)
                     // instead of being handled by the host.
-                    const SGI_ID_MAX: usize = 16;
+                    const GUEST_SGI_MAX: usize = axhal::irq::GUEST_SGI_MAX;
+                    const SGI_NUM_MAX: usize = 15;
                     const PPI_ID_MAX: usize = 32;
                     const SPI_ID_MAX: usize = 1020;
                     const VGIC_MAINTENANCE_IRQ: usize = 25;
 
                     let vector = vector as usize;
                     let is_guest_irq = match vector {
-                        0..SGI_ID_MAX => false,
+                        0..GUEST_SGI_MAX => true,
+                        GUEST_SGI_MAX..=SGI_NUM_MAX => false, // Host-reserved SGIs (e.g. SGI 14, 15)
                         axhal::irq::TIMER_IRQ_NUM => false,
                         VGIC_MAINTENANCE_IRQ => false,
-                        SGI_ID_MAX..PPI_ID_MAX => true,
+                        SGI_NUM_MAX..PPI_ID_MAX => true,
                         PPI_ID_MAX..SPI_ID_MAX => vm.config().is_spi_assigned(vector),
                         _ => false,
                     };
@@ -477,10 +479,18 @@ fn vcpu_run() {
 
                     #[cfg(target_arch = "aarch64")]
                     {
+                        if (vector as usize) >= axhal::irq::GUEST_SGI_MAX {
+                            warn!(
+                                "VM[{}] VCpu[{}] attempted to send SGI {} outside guest range 0..{}",
+                                vm_id, vcpu_id, vector, axhal::irq::GUEST_SGI_MAX
+                            );
+                            continue;
+                        }
+
                         let aff3 = (target_cpu >> 24) & 0xff;
                         let aff2 = (target_cpu >> 16) & 0xff;
                         let aff1 = (target_cpu >> 8) & 0xff;
-                        let irm = (send_to_all as u64);
+                        let irm = send_to_all as u64;
 
                         let icc_sgi1r_value =
                             (vector as u64) << 24 |
@@ -490,7 +500,7 @@ fn vcpu_run() {
                             irm << 40 |
                             target_cpu_aux;
 
-                        trace!(
+                        debug!(
                             "VM[{}] run VCpu[{}] SendIPI, target_cpu={:#x}, target_cpu_aux={:#x}, vector={}, icc_sgi1r_value={:#x}",
                             vm_id, vcpu_id, target_cpu, target_cpu_aux, vector, icc_sgi1r_value
                         );

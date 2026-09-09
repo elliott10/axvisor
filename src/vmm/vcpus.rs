@@ -465,6 +465,9 @@ fn vcpu_run() {
 
                     vcpu_on(vm.clone(), target_vcpu_id, entry_point, arg as _);
                     vcpu.set_gpr(0, 0);
+
+                    // Yield the current VCPU to allow the secondary booted VCpu task to run immediately
+                    axtask::yield_now();
                 }
                 AxVCpuExitReason::SystemDown => {
                     warn!("VM[{}] run VCpu[{}] SystemDown", vm_id, vcpu_id);

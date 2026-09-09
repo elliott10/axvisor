@@ -36,6 +36,7 @@ impl VmmTimerEvent {
 
 impl TimerEvent for VmmTimerEvent {
     fn callback(self, now: TimeValue) {
+        info!("VmmTimerEvent callback");
         (self.timer_callback)(now)
     }
 }

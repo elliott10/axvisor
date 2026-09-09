@@ -111,6 +111,11 @@ impl AxVCpuHal for AxVCpuHalImpl {
         debug!("VCPU IRQ handler {irq_num}");
         axhal::irq::handler_irq(irq_num);
     }
+
+    #[cfg(target_arch = "aarch64")]
+    fn inject_virtual_sgi(vector: usize) {
+        axhal::irq::inject_virtual_sgi(vector);
+    }
 }
 
 #[percpu::def_percpu]

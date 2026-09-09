@@ -476,10 +476,6 @@ fn vcpu_run() {
                     axhal::irq::clean_up_guest_local_irqs();
                 }
                 AxVCpuExitReason::SendIPI { target_cpu, target_cpu_aux, send_to_all, send_to_self, vector } => {
-                    if send_to_all || send_to_self {
-                        unimplemented!("SendIPI with send_to_all or send_to_self is not implemented yet");
-                    }
-
                     #[cfg(target_arch = "aarch64")]
                     {
                         if (vector as usize) >= axhal::irq::GUEST_SGI_MAX {
@@ -489,26 +485,40 @@ fn vcpu_run() {
                             );
                             continue;
                         }
-
-                        let aff3 = (target_cpu >> 24) & 0xff;
-                        let aff2 = (target_cpu >> 16) & 0xff;
-                        let aff1 = (target_cpu >> 8) & 0xff;
-                        let irm = send_to_all as u64;
-
-                        let icc_sgi1r_value =
-                            (vector as u64) << 24 |
-                            aff3 << 48 |
-                            aff2 << 32 |
-                            aff1 << 16 |
-                            irm << 40 |
-                            target_cpu_aux;
-
                         debug!(
-                            "VM[{}] run VCpu[{}] SendIPI, target_cpu={:#x}, target_cpu_aux={:#x}, vector={}, icc_sgi1r_value={:#x}",
-                            vm_id, vcpu_id, target_cpu, target_cpu_aux, vector, icc_sgi1r_value
+                            "VM[{}] run VCpu[{}] SendIPI, target_cpu={:#x}, target_cpu_aux={:#x}, vector={}, send_to_all={}, send_to_self={}",
+                            vm_id, vcpu_id, target_cpu, target_cpu_aux, vector, send_to_all, send_to_self
                         );
 
-                        axhal::irq::write_icc_sgi1r(icc_sgi1r_value);
+                        let vcpu_num = vm.vcpu_num();
+                        let mut targets = Vec::new();
+                        if send_to_all {
+                            for id in 0..vcpu_num {
+                                if id != vcpu_id {
+                                    targets.push(id);
+                                }
+                            }
+                        } else if send_to_self {
+                            targets.push(vcpu_id);
+                        } else {
+                            // target_cpu_aux is the TargetList bitmap for Aff0
+                            for id in 0..16 {
+                                if (target_cpu_aux & (1 << id)) != 0 && id < vcpu_num {
+                                    targets.push(id);
+                                }
+                            }
+                        }
+
+                        for &target_id in &targets {
+                            if let Some(target_vcpu) = vm.vcpu(target_id) {
+                                target_vcpu.inject_virtual_sgi(vector as usize);
+                                debug!("VM[{}] injected virtual SGI {} to VCpu[{}]", vm_id, vector, target_id);
+                            }
+                        }
+
+                        // When target vCPU is not the current task,
+                        // yield CPU so scheduler switches to target vCPU to let it process the virtual SGI.
+                        axtask::yield_now();
                     }
                 }
                 _ => {

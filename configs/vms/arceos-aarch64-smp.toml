@@ -10,7 +10,10 @@ vm_type = 1
 # The number of virtual CPUs.
 cpu_num = 2
 # Guest vm physical cpu sets.
-phys_cpu_sets = [1, 2] # vCPU affinity bitmap: 0b01
+# vCPU affinity bitmap: 0b01
+# 1 physical CPU is virtualized into 2 vCPU
+phys_cpu_sets = [1, 1]
+
 phys_cpu_ids = [0x0, 0x1] # from DTB
 
 #

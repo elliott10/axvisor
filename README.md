@@ -72,6 +72,17 @@ $ # Arceos-VMM will load the image binaries from the first configuration in the 
 
 ## Build & Run Hypervisor
 
+### Quick Start
+```sh
+cd arceos-vmm
+
+# 先构建文件系统
+make disk_img ARCH=riscv64
+
+# riscv64 for nimbos
+make ACCEL=n ARCH=riscv64 LOG=info VM_CONFIGS=configs/nimbos-riscv64.toml APP_FEATURES=fs run
+```
+
 ### Example build commands
 
 ```console
